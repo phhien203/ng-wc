@@ -2,8 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { BracketWheel } from './bracket-wheel/bracket-wheel';
 import { FixtureList } from './fixture-list/fixture-list';
-import { KnockoutFeed } from './knockout-feed';
-import { Match, Team, kickoffMs } from './knockout-data';
+import { Match, RESOLVED_MATCHES, Team, kickoffMs } from './knockout-data';
 
 /** A match without a result within this window after kickoff is considered live. */
 const LIVE_WINDOW_MS = 150 * 60 * 1000;
@@ -15,10 +14,8 @@ const LIVE_WINDOW_MS = 150 * 60 * 1000;
   styleUrl: './app.scss',
 })
 export class App {
-  private readonly feed = inject(KnockoutFeed);
-
-  /** Match data (all knockout rounds), refreshed every minute from the live score feed. */
-  protected readonly matches = this.feed.matches;
+  /** Match data (all knockout rounds), from the bundled final results. */
+  protected readonly matches = signal(RESOLVED_MATCHES).asReadonly();
 
   protected readonly r32Matches = computed(() => this.matches().filter((m) => m.round === 'R32'));
   protected readonly r16Matches = computed(() => this.matches().filter((m) => m.round === 'R16'));
@@ -38,18 +35,14 @@ export class App {
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
-  /** Matches currently in progress — from the live feed when available, else by kickoff window. */
+  /** Matches currently in progress, judged by kickoff window. */
   protected readonly liveIds = computed<ReadonlySet<number>>(() => {
     const t = this.now();
     const ids = new Set<number>();
     for (const m of this.matches()) {
       if (m.winner) continue;
-      if (m.state) {
-        if (m.state === 'in') ids.add(m.id);
-      } else {
-        const ko = kickoffMs(m);
-        if (ko <= t && t - ko < LIVE_WINDOW_MS) ids.add(m.id);
-      }
+      const ko = kickoffMs(m);
+      if (ko <= t && t - ko < LIVE_WINDOW_MS) ids.add(m.id);
     }
     return ids;
   });

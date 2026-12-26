@@ -29,9 +29,6 @@
             {{ live.away.code }}
           </p>
         </div>
-        @if (live.liveNote) {
-          <p class="next-count live-score">{{ live.liveNote }}</p>
-        }
       </section>
     } @else if (nextMatch(); as next) {
       <section class="next-up" aria-label="Next kickoff">
@@ -122,6 +119,6 @@
       [liveIds]="liveIds()"
       (hoverChange)="setHover($event)"
     />
-    <p class="source">Live scores via ESPN — refreshes every minute</p>
+    <p class="source">Final results via ESPN</p>
   </div>
 </main>

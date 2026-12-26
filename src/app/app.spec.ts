@@ -1,13 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
   });
 
@@ -22,6 +19,13 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('KnockoutBracket');
+  });
+
+  it('credits ESPN for the final results', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.source')?.textContent?.trim()).toBe('Final results via ESPN');
   });
 
   it('renders a Semifinals section: both SF1 and SF2 teams known (all QFs decided)', async () => {
@@ -59,7 +63,7 @@ describe('App', () => {
     expect(alts).toContain('Norway');
   });
 
-  it('renders the known Final and bronze final teams in the sidebar', async () => {
+  it('renders the Final and bronze final teams and results in the sidebar', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
@@ -70,10 +74,14 @@ describe('App', () => {
     expect(final).toBeTruthy();
     const finalAlts = Array.from(final!.querySelectorAll('img.flag')).map((img) => img.getAttribute('alt'));
     expect(finalAlts).toEqual(['Spain', 'Argentina']);
+    expect(final!.querySelector('.status')?.textContent?.trim()).toBe('1-0 (aet)');
+    expect(final!.querySelector('.team.win')?.textContent).toContain('ESP');
     expect(bronze).toBeTruthy();
     expect(bronze!.querySelectorAll('li.fixture').length).toBe(1);
     expect(bronze!.textContent).toContain('00:00');
     const bronzeAlts = Array.from(bronze!.querySelectorAll('img.flag')).map((img) => img.getAttribute('alt'));
     expect(bronzeAlts).toEqual(['France', 'England']);
+    expect(bronze!.querySelector('.status')?.textContent?.trim()).toBe('4-6');
+    expect(bronze!.querySelector('.team.win')?.textContent).toContain('ENG');
   });
 });

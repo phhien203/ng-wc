@@ -1,8 +1,7 @@
 /**
  * REAL World Cup 2026 knockout data (Canada/Mexico/USA).
- * Source: ESPN — updated Jul 16, 2026: Round of 32 through the Semifinals
- * are complete. Spain and Argentina reached the Final; France and England
- * will meet in the bronze final.
+ * Source: ESPN — final results: all knockout matches are complete. Spain beat
+ * Argentina in the Final; England beat France in the bronze final.
  *
  * Matches are ordered to follow the actual bracket, so:
  *   - R32 pairs (M1,M2),(M3,M4)... meet in the Round of 16
@@ -37,10 +36,6 @@ export interface Match {
   winner?: Side;
   /** Result note, e.g. score/penalties */
   note?: string;
-  /** Match state from the live score feed; absent for the bundled fallback data */
-  state?: 'pre' | 'in' | 'post';
-  /** Score + match clock while in progress, e.g. "1-0 · 63'" */
-  liveNote?: string;
   /** Match date in Finland time (EEST, UTC+3) — e.g. "Mon Jun 29" */
   koDate: string;
   /** Kickoff time in Finland time, e.g. "23:30" */
@@ -159,20 +154,20 @@ const SF_SEED: Omit<MatchSeed, 'home' | 'away'>[] = [
 
 /**
  * The bronze final (Jul 19, Finland time). The Semifinal losers are filled
- * in by `withBronzeTeams`.
+ * in by `withBronzeTeams`; only the schedule and result live here.
  */
 // prettier-ignore
 const BRONZE_SEED: Omit<MatchSeed, 'home' | 'away'>[] = [
-  { id: 32, koDate: 'Sun Jul 19', koTime: '00:00', koISO: '2026-07-19T00:00' },
+  { id: 32, winner: 'away', note: '4-6', koDate: 'Sun Jul 19', koTime: '00:00', koISO: '2026-07-19T00:00' },
 ];
 
 /**
- * The Final (Jul 19, Finland time). Only the schedule lives here — teams
- * are filled in by `withFTeams`.
+ * The Final (Jul 19, Finland time). Only the schedule and result live here —
+ * teams are filled in by `withFTeams`.
  */
 // prettier-ignore
 const F_SEED: Omit<MatchSeed, 'home' | 'away'>[] = [
-  { id: 31, koDate: 'Sun Jul 19', koTime: '22:00', koISO: '2026-07-19T22:00' },
+  { id: 31, winner: 'home', note: '1-0 (aet)', koDate: 'Sun Jul 19', koTime: '22:00', koISO: '2026-07-19T22:00' },
 ];
 
 export const ROUND_OF_32: Match[] = R32_SEED.map((m) => ({ ...m, round: 'R32' }));
@@ -261,6 +256,11 @@ export function withFTeams(matches: Match[]): Match[] {
     return { ...m, home: feederWinner(homeId), away: feederWinner(awayId) };
   });
 }
+
+/** All knockout matches with every round's teams derived from the bundled results. */
+export const RESOLVED_MATCHES: Match[] = withFTeams(
+  withBronzeTeams(withSfTeams(withQfTeams(KNOCKOUT_MATCHES))),
+);
 
 /** The winning team of a match, or null if not finished yet. */
 export function winnerOf(m: Match): Team | null {

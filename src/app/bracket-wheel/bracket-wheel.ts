@@ -78,7 +78,7 @@ function curve(r1: number, a1: number, rc: number, ac: number, r2: number, a2: n
 
 function tipOf(m: Match): string {
   const base = `${m.home.name} vs ${m.away.name} · ${m.koDate} ${m.koTime} (FIN)`;
-  return m.note ? `${base} · ${m.note}` : m.liveNote ? `${base} · LIVE ${m.liveNote}` : base;
+  return m.note ? `${base} · ${m.note}` : base;
 }
 
 @Component({
@@ -101,7 +101,7 @@ export class BracketWheel {
   readonly hovered = input<number | null>(null);
   readonly hoverChange = output<number | null>();
 
-  /** Match data for all rounds, provided from outside (live feed, polled every minute). */
+  /** Match data for all rounds, provided from outside. */
   readonly matches = input<Match[]>(KNOCKOUT_MATCHES);
 
   /** The next match to kick off (pulsing highlight) */
